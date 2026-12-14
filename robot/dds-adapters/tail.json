@@ -1,0 +1,35 @@
+{
+  "mode": "client",
+  "scouting": {
+    "multicast": {
+      "enabled": false
+    },
+    "gossip": {
+      "enabled": false
+    }
+  },
+  "plugins": {
+    "ros2dds": {
+      "nodename": "slam_tail_adapter",
+      "domain": 0,
+      "namespace": "/",
+      "allow": {
+        "publishers": [
+          "^/cmd_vel$"
+        ],
+        "subscribers": [
+          "^/(scan|odom|tf|tf_static|joint_states|robot_description|battery_state)$"
+        ],
+        "service_servers": [],
+        "service_clients": [],
+        "action_servers": [],
+        "action_clients": []
+      }
+    }
+  },
+  "connect": {
+    "endpoints": [
+      "tcp/127.0.0.1:17447"
+    ]
+  }
+}

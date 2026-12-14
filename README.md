@@ -1,108 +1,70 @@
-# ros2_turtlebot4
+# TurtleBot 4 实验室自主巡检
 
-TurtleBot4 组 A 的 ROS 2 学习工作空间。目标是从零掌握 ROS 2 节点四件套（话题 / 服务 / 参数 / 启动文件），最终能连通真实 TurtleBot4 机器人。
+从实验室建图到巡检报告的 ROS 2 Humble 项目。桌面端在同一个窗口显示地图、机器人位姿、巡检路线和相机画面。标定后，树莓派在本地执行 Nav2 导航、人员避让和两扇门的检查。
 
-## 环境
+**项目状态**　实机已跑过巡航点和两扇门的观察点。曾出现门状态无法确认、返程受阻、USB 断连。完整闭环及近距离人员停车后恢复仍需现场验收。示例地图由代码生成，仅供离线查看。
 
-| 项目 | 版本 |
-| --- | --- |
-| 系统 | Ubuntu 22.04 |
-| ROS 2 | Humble |
-| 构建工具 | colcon |
-| 可视化 | turtlesim / rviz2 |
+## 快速开始
 
-## 目录结构
-
-```
-ros2_ws/
-├── README.md
-├── .gitignore                # 忽略 build/ install/ log/
-└── src/
-    └── my_first_nodes/       # 自建功能包
-        ├── launch/
-        │   └── square.launch.py
-        └── my_first_nodes/
-            ├── my_talker.py              # 话题发布
-            ├── my_listener.py            # 话题订阅
-            ├── draw_square.py            # 参数 + 闭环走正方形
-            ├── add_server.py             # 服务（AddTwoInts）
-            ├── turtle_to_point.py        # Pose -> PointStamped / Path
-            └── turtle_point_publisher.py
-```
-
-## 构建与运行
+在 Ubuntu 桌面安装基本依赖。以下检查不启动 ROS 节点，不控制机器人。
 
 ```bash
-cd ~/ros2_ws
-colcon build --symlink-install
-source install/setup.bash
+git clone --branch feature/tb4-integrated https://github.com/1326281972-wq/ros2_turtlebot4.git
+cd ros2_turtlebot4
+sudo apt install python3-yaml python3-numpy python3-opencv python3-pyqt5 openssh-client
+./tb4 check
+./tb4 gui config/example.yaml
 ```
 
-### 话题（Topic）
+窗口会尝试订阅实时位姿。没有 ROS 时可查看地图和标点。公开版只带模拟平面图，桌面启动器拒绝下发原始示例图。不要把示例路线用于实地导航。
 
-```bash
-ros2 run my_first_nodes my_talker        # 发布 my_chatter
-ros2 run my_first_nodes my_listener      # 订阅 my_chatter
+## 实机操作
+
+1. 按[部署与排查](docs/deployment.md)准备两端环境。复制 `config/site.env.example` 到 `site.env`，填写 SSH 目标 TB4_HOST。现场配置只保留在本地。
+2. 运行 `./tb4 gui`。选择“开始建图”，低速覆盖通道和两个门口，回到已扫描区域检查闭环。保存 SLAM 地图，点击“停止建图”，等建图结束再启动定位。
+3. 打开刚保存的地图并启动定位。核对车头方向，标注离桩起点、普通巡航点、D1/D2 门框两端和观察位。箭头表示到达时的朝向。可指定备用点和终点，省略终点时返回起点。
+4. 将任务另存到 `private/tasks/`，地图放入 `private/maps/`。运行 `./tb4 check private/tasks/active.yaml` 检查地图指纹、坐标及传输包。地图变更后需复核标点。检查通过只表示文件一致。
+5. 确认现场可通行，机器人实际位姿与标定起点一致，无其他任务占用底盘。点击“保存并启动真机巡检”，或执行下方 run 命令。首次运行应现场监护。点击“相机画面”可查看实时预览。
+6. 结束后查看 `experiments/tb4_lab_patrol/reports/<任务号>/reports/<时间>/summary.txt`、同目录 JSON 和证据图。以实际到达 FINISH 和报告结论为准。
+
+| 命令 | 功能 |
+|---|---|
+| `./tb4 check` | 校验脚本、配置、模型摘要、示例与本地任务的打包回读 |
+| `./tb4 gui [任务.yaml]` | 打开任务窗口，默认读取 site.env 中的 TB4_TASK |
+| `./tb4 probe` | SSH 检查雷达帧与底盘坐标变换 |
+| `./tb4 map start` | 独立启动 SLAM，建议日常使用窗口管理建图 |
+| `./tb4 map save /绝对路径/地图名` | 另一个终端保存 YAML 和 PGM |
+| `./tb4 run private/tasks/active.yaml` | **真机运动**，上传任务并启动机载服务 |
+| `./tb4 vlm` | 可选的桌面 Qwen3-VL 单帧识别，需要额外模型和运行时 |
+
+## 系统组成
+
+```mermaid
+flowchart LR
+  A[SLAM 建图] --> B[桌面标点与定位]
+  B -->|SSH 传输地图和任务| C[机载巡检程序]
+  C --> D[AMCL 和 Nav2]
+  D --> E[速度保护与碰撞监测]
+  F[OAK-D 人员检测和深度] --> E
+  G[激光雷达和里程计] --> E
+  E --> H[Create 3 底盘]
+  C --> I[门线投影和深度分析]
+  I --> J[报告和证据图]
 ```
 
-### 参数（Parameter）+ 启动文件（Launch）
+| 目录 | 内容 |
+|---|---|
+| [tb4_lab_patrol](experiments/tb4_lab_patrol/) | 主程序、PyQt5、实时位姿、相机预览、Nav2 行为树、速度保护、报告 |
+| [tb4_slam](experiments/tb4_slam/) 和 [tb4_nav2_lab](experiments/tb4_nav2_lab/) | 建图参数、ROS 环境、RViz 和早期导航实验 |
+| [robot](robot/) 和 [network](network/) | OAK-D、雷达、DDS、网关、服务模板和缓冲区参数 |
+| [tb4_delivery_vision](experiments/tb4_delivery_vision/) | 独立 YOLOX-Nano 配送物品识别实验 |
+| [tb4_local_vlm](experiments/tb4_local_vlm/) | 独立桌面视觉语言模型、相机桥接和模型来源 |
+| [src](src/) 和 [原工作空间说明](docs/ros2-workspace.md) | 原有 ROS 2 节点、学习记录和安全停车实验 |
 
-```bash
-# 一条命令同时起 turtlesim 和画方块的节点
-ros2 launch my_first_nodes square.launch.py side_length:=4.0
+**人员感知**　OAK-D VPU 运行 MobileNet-SSD，树莓派结合对齐深度估算车头净距。检测到人、位于前向通道且净距不超过 0.20 m 时触发人员停车。其后须持续收到有效且无人画面 2 秒才允许恢复。激光、底盘危险事件和数据超时独立生效。20 cm 是算法触发阈值，实际停车距离会受速度和延迟影响。
 
-# 运行时热改参数，不用重启节点
-ros2 param set /draw_square side_length 3.0
-ros2 param get /draw_square side_length
-```
+**门状态**　以标定门线和机器人位姿为基准，投影到 RGB-D 画面，按门板深度覆盖、门后回波和连续帧一致性区分打开、关闭、半开和无法确认。主流程不需要云 API、JEV 或 YOLOv8 权重。
 
-`draw_square` 的 5 个参数：
+## 数据和依赖
 
-| 参数 | 默认值 | 说明 |
-| --- | --- | --- |
-| `side_length` | 2.0 | 正方形边长（米） |
-| `linear_speed` | 1.0 | 直线速度 |
-| `angular_speed` | 0.5 | 转向角速度 |
-| `dist_tol` | 0.02 | 位移到达判据 |
-| `angle_tol` | 0.03 | 角度到达判据 |
-
-参数通过 `add_on_set_parameters_callback` 注册了回调，改完立即生效。
-
-### 服务（Service）
-
-```bash
-ros2 run my_first_nodes add_server
-ros2 service call /add_two_ints example_interfaces/srv/AddTwoInts "{a: 3, b: 5}"
-# 返回 sum: 8
-```
-
-### 可视化数据
-
-```bash
-ros2 run my_first_nodes turtle_to_point   # /turtle1/pose -> /turtle_point, /turtle_path
-```
-
-## 学习进度
-
-| 日期 | 内容 | 对应提交 |
-| --- | --- | --- |
-| Day 1 | 创建 my_first_nodes 包，talker / listener 话题通信 | `aaf55fa` |
-| Day 2 | draw_square 闭环走正方形（订阅 /turtle1/pose，发布 /turtle1/cmd_vel） | `ba60a63` |
-| Day 3 | 参数（5 个参数 + 回调）、square.launch.py、AddTwoInts 服务 | `13011a6` |
-
-### 待办
-
-- [ ] 自写 Action（与 `rotate_absolute` 对照）
-- [ ] rviz2 可视化 + TF 坐标系
-- [ ] 连通 TurtleBot4 真机
-
-## 常见坑
-
-- **改了代码没生效**：改的是 `src/` 里的源码，`colcon build --symlink-install` 后要重新 `source install/setup.bash`。
-- **找不到节点**：忘了 `source install/setup.bash`，或包没编译通过。
-- **Action 演示前要关掉 draw_square**：`draw_square` 以 20Hz 持续发布 `cmd_vel`，会打断 `rotate_absolute` 导致目标 ABORTED。
-- **push 报 `Password authentication is not supported`**：GitHub 已禁用密码认证，改用 SSH 密钥或 Personal Access Token。
-
-## 使用说明
-
-本仓库是个人学习记录，所有节点均为最小可运行示例，可直接复制复用。
+公开分支不含现场地图、任务、内网地址、密钥、运行日志或巡检照片。现场副本的 private/、site.env 受 Git 忽略规则保护，备份时需单独保留。可选 Qwen 权重和 x86-64 运行时留在桌面，文件摘要见 [optional-vlm.sha256](config/optional-vlm.sha256)。机载识别使用 depthai_examples 提供的网络。CPU 模型及 YOLOX 实验的许可文件随各自目录保留。参见[参数表和运行维护](docs/deployment.md)。

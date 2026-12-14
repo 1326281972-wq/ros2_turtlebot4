@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 只给「以太网网关」进程用：它必须能同时看到 eth0（对上位机）和 usb0（对 Create3）。
+     机器人本体 bringup 用的是 cyclonedds_rpi.xml（usb0+lo），不受网线插拔影响。 -->
+<CycloneDDS>
+  <Domain Id="any">
+    <General>
+      <Interfaces>
+        <NetworkInterface name="eth0" multicast="true" />
+        <NetworkInterface name="usb0" multicast="true" />
+        <NetworkInterface address="127.0.0.1" multicast="true" />
+      </Interfaces>
+      <DontRoute>true</DontRoute>
+    </General>
+    <Discovery>
+      <ParticipantIndex>auto</ParticipantIndex>
+      <MaxAutoParticipantIndex>120</MaxAutoParticipantIndex>
+      <Peers>
+        <Peer Address="127.0.0.1" />
+      </Peers>
+    </Discovery>
+  </Domain>
+</CycloneDDS>

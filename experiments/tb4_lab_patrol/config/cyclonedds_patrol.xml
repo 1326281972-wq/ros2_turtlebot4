@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='utf-8'?>
+<CycloneDDS>
+  <Domain Id="any">
+    <General>
+      <Interfaces>
+        <NetworkInterface name="usb0" multicast="true" />
+        <NetworkInterface address="127.0.0.1" multicast="true" />
+      </Interfaces>
+      <DontRoute>true</DontRoute>
+    </General>
+    <Discovery>
+      <ParticipantIndex>auto</ParticipantIndex>
+      <MaxAutoParticipantIndex>120</MaxAutoParticipantIndex>
+      <Peers>
+        <Peer Address="127.0.0.1" />
+      </Peers>
+    </Discovery>
+    <Internal>
+      <SocketReceiveBufferSize min="2MB" />
+    </Internal>
+  </Domain>
+</CycloneDDS>

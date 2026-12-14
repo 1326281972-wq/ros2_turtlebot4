@@ -1,0 +1,35 @@
+{
+  "mode": "peer",
+  "scouting": {
+    "multicast": {
+      "enabled": false
+    },
+    "gossip": {
+      "enabled": false
+    }
+  },
+  "plugins": {
+    "ros2dds": {
+      "nodename": "slam_usb_adapter",
+      "domain": 0,
+      "namespace": "/",
+      "allow": {
+        "publishers": [
+          "^/(scan|odom|tf|tf_static|joint_states|robot_description|battery_state)$"
+        ],
+        "subscribers": [
+          "^/cmd_vel$"
+        ],
+        "service_servers": [],
+        "service_clients": [],
+        "action_servers": [],
+        "action_clients": []
+      }
+    }
+  },
+  "listen": {
+    "endpoints": [
+      "tcp/127.0.0.1:17447"
+    ]
+  }
+}

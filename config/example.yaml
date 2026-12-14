@@ -1,0 +1,40 @@
+schema: 1
+map: ../experiments/tb4_slam/maps/example.yaml
+map_sha256: c229d384095332d8e946f69f18db8dac4d8947203a107e8bd92c9a44fcd09fff
+start:
+- 4
+- 1
+- 1.57
+doors:
+  D1:
+    a:
+    - 1.5
+    - 4.5
+    b:
+    - 2.5
+    - 4.5
+  D2:
+    a:
+    - 5.5
+    - 4.5
+    b:
+    - 6.5
+    - 4.5
+route:
+- id: P1
+  pose:
+  - 4
+  - 2
+  - 1.57
+- id: D1
+  door: D1
+  pose:
+  - 2
+  - 3
+  - 1.57
+- id: D2
+  door: D2
+  pose:
+  - 6
+  - 3
+  - 1.57

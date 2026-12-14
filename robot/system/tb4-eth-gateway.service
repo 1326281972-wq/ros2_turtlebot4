@@ -1,0 +1,16 @@
+[Unit]
+Description=TurtleBot4 Ethernet DDS gateway (odom/tf/imu/cmd_vel)
+After=turtlebot4.service
+Wants=turtlebot4.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+ExecStart=/usr/local/bin/tb4-eth-gateway.sh
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

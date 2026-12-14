@@ -1,0 +1,17 @@
+[Unit]
+Description=TurtleBot4 Ethernet cmd_vel bridge (/eth/cmd_vel -> /cmd_vel)
+After=turtlebot4.service
+Wants=turtlebot4.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+Environment=HOME=/home/ubuntu
+ExecStart=/bin/bash -lc 'source /etc/turtlebot4/setup.bash >/dev/null 2>&1 && exec python3 /usr/local/bin/tb4-cmdvel-bridge.py'
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

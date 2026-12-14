@@ -1,0 +1,311 @@
+# 基于本机 TurtleBot4 Humble 官方 nav2.yaml；保留其插件列表。
+# 真实机器人 use_sim_time=false；速度单位 m/s，角速度 rad/s，距离 m。
+# 半径0.20+padding0.02是假定值，导航前必须实测含外接件的最大外廓。
+# 全局和局部都使用 /scan 更新障碍物，默认行为树持续重新规划。
+bt_navigator:  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+  ros__parameters:  # ROS 2要求的参数容器，缩进表示属于上一级节点
+    use_sim_time: false  # false使用真实系统时钟；真实机器人不使用仿真/clock
+    global_frame: map  # 本模块工作的参考坐标系；map用于全局，odom用于局部
+    robot_base_frame: base_link  # 机器人底盘参考坐标系
+    odom_topic: odom  # 轮式里程计话题
+    bt_loop_duration: 50  # 行为树检查周期，毫秒
+    default_server_timeout: 600  # 行为树等待动作服务器回复的超时，毫秒
+    plugin_lib_names:  # Humble官方行为树插件库列表，保留匹配本机版本
+    - nav2_compute_path_to_pose_action_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_compute_path_through_poses_action_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_smooth_path_action_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_follow_path_action_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_spin_action_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_wait_action_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_assisted_teleop_action_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_back_up_action_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_drive_on_heading_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_clear_costmap_service_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_is_stuck_condition_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_goal_reached_condition_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_goal_updated_condition_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_globally_updated_goal_condition_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_is_path_valid_condition_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_initial_pose_received_condition_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_reinitialize_global_localization_service_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_rate_controller_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_distance_controller_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_speed_controller_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_truncate_path_action_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_truncate_path_local_action_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_goal_updater_node_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_recovery_node_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_pipeline_sequence_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_round_robin_node_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_transform_available_condition_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_time_expired_condition_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_path_expiring_timer_condition  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_distance_traveled_condition_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_single_trigger_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_goal_updated_controller_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_is_battery_low_condition_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_navigate_through_poses_action_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_navigate_to_pose_action_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_remove_passed_goals_action_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_planner_selector_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_controller_selector_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_goal_checker_selector_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_controller_cancel_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_path_longer_on_approach_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_wait_cancel_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_spin_cancel_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_back_up_cancel_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_assisted_teleop_cancel_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+    - nav2_drive_on_heading_cancel_bt_node  # 官方Humble行为树动态库；提供该名称对应的动作、条件或控制节点
+bt_navigator_navigate_through_poses_rclcpp_node:  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+  ros__parameters:  # ROS 2要求的参数容器，缩进表示属于上一级节点
+    use_sim_time: false  # false使用真实系统时钟；真实机器人不使用仿真/clock
+bt_navigator_navigate_to_pose_rclcpp_node:  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+  ros__parameters:  # ROS 2要求的参数容器，缩进表示属于上一级节点
+    use_sim_time: false  # false使用真实系统时钟；真实机器人不使用仿真/clock
+controller_server:  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+  ros__parameters:  # ROS 2要求的参数容器，缩进表示属于上一级节点
+    use_sim_time: false  # false使用真实系统时钟；真实机器人不使用仿真/clock
+    controller_frequency: 10.0  # 控制器每秒计算速度的次数，Hz
+    min_x_velocity_threshold: 0.001  # 小于此阈值的里程计x速度视为0，m/s
+    min_y_velocity_threshold: 0.5  # 小于此阈值的里程计y速度视为0；差速底盘不横移
+    min_theta_velocity_threshold: 0.001  # 小于此阈值的里程计角速度视为0，rad/s
+    failure_tolerance: 0.3  # 容许控制器短暂失败的持续时间，秒
+    progress_checker_plugin: progress_checker  # 检查机器人是否持续前进的插件实例名
+    goal_checker_plugins:  # 检查目标是否到达的插件实例名列表
+    - general_goal_checker  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+    controller_plugins:  # 将路径转成运动速度的控制器列表
+    - FollowPath  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+    progress_checker:  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+      plugin: nav2_controller::SimpleProgressChecker  # 插件实现的类名；必须与Humble已安装版本匹配
+      required_movement_radius: 0.15  # 规定时间内至少移动的距离，米
+      movement_time_allowance: 20.0  # 进展检查允许等待的时间，秒
+    general_goal_checker:  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+      stateful: true  # 已满足位置条件后保持该阶段状态，继续对准朝向
+      plugin: nav2_controller::SimpleGoalChecker  # 插件实现的类名；必须与Humble已安装版本匹配
+      xy_goal_tolerance: 0.2  # 到达位置的允许误差，米
+      yaw_goal_tolerance: 0.3  # 到达朝向的允许误差，弧度
+    FollowPath:  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+      plugin: dwb_core::DWBLocalPlanner  # 插件实现的类名；必须与Humble已安装版本匹配
+      debug_trajectory_details: false  # 是否输出候选轨迹详细调试数据
+      min_vel_x: 0.0  # 最低前向速度，m/s；0表示不主动倒车跟踪路径
+      min_vel_y: 0.0  # 最低横向速度；差速底盘设0
+      max_vel_x: 0.15  # 最高前进速度，m/s
+      max_vel_y: 0.0  # 最高横向速度；差速底盘设0
+      max_vel_theta: 0.5  # 最高转动速度，rad/s
+      min_speed_xy: 0.0  # 平面合速度下限，m/s
+      max_speed_xy: 0.15  # 平面合速度上限，m/s
+      min_speed_theta: 0.0  # 角速度大小下限，rad/s
+      acc_lim_x: 0.3  # 前向加速度上限，m/s²
+      acc_lim_y: 0.0  # 横向加速度上限，差速底盘为0
+      acc_lim_theta: 0.8  # 角加速度上限，rad/s²
+      decel_lim_x: -0.4  # 前向减速度下限，负值，m/s²
+      decel_lim_y: 0.0  # 横向减速度下限，差速底盘为0
+      decel_lim_theta: -0.8  # 角减速度下限，负值，rad/s²
+      vx_samples: 20  # 采样的前向候选速度数量
+      vy_samples: 1  # 横向速度采样数；差速底盘只需1
+      vtheta_samples: 20  # 候选转动速度数量
+      sim_time: 1.7  # 每条候选轨迹向前预测的时长，秒
+      linear_granularity: 0.05  # 轨迹碰撞检查的线性采样间隔，米
+      angular_granularity: 0.025  # 轨迹角度采样间隔，弧度
+      transform_tolerance: 0.5  # 容许坐标变换的时间裕量，秒；不能代替时钟同步
+      xy_goal_tolerance: 0.25  # 到达位置的允许误差，米
+      trans_stopped_velocity: 0.03  # 低于此平移速度才认为已停稳，m/s
+      short_circuit_trajectory_evaluation: true  # 候选轨迹已差于最好轨迹时提前停止打分
+      stateful: true  # 已满足位置条件后保持该阶段状态，继续对准朝向
+      critics:  # 轨迹评分项目：旋转、振荡、碰撞、路径及目标偏差
+      - RotateToGoal  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+      - Oscillation  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+      - BaseObstacle  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+      - GoalAlign  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+      - PathAlign  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+      - PathDist  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+      - GoalDist  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+      BaseObstacle.scale: 0.02  # 该轨迹评分项的权重；越大越重视这一项
+      PathAlign.scale: 32.0  # 该轨迹评分项的权重；越大越重视这一项
+      PathAlign.forward_point_distance: 0.1  # 评分使用的前视点距离，米
+      GoalAlign.scale: 24.0  # 该轨迹评分项的权重；越大越重视这一项
+      GoalAlign.forward_point_distance: 0.1  # 评分使用的前视点距离，米
+      PathDist.scale: 32.0  # 该轨迹评分项的权重；越大越重视这一项
+      GoalDist.scale: 24.0  # 该轨迹评分项的权重；越大越重视这一项
+      RotateToGoal.scale: 32.0  # 该轨迹评分项的权重；越大越重视这一项
+      RotateToGoal.slowing_factor: 5.0  # 靠近目标旋转时降低平移速度的比例参数
+      RotateToGoal.lookahead_time: -1.0  # 目标旋转评分的预测时间；-1使用完整轨迹
+local_costmap:  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+  local_costmap:  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+    ros__parameters:  # ROS 2要求的参数容器，缩进表示属于上一级节点
+      update_frequency: 8.0  # 代价地图每秒更新次数，Hz
+      publish_frequency: 4.0  # 代价地图每秒发布次数，Hz
+      global_frame: odom  # 本模块工作的参考坐标系；map用于全局，odom用于局部
+      robot_base_frame: base_link  # 机器人底盘参考坐标系
+      use_sim_time: false  # false使用真实系统时钟；真实机器人不使用仿真/clock
+      rolling_window: true  # 局部地图随机器人移动，而非固定在世界位置
+      width: 4  # 局部代价地图宽度，米
+      height: 4  # 局部代价地图高度，米
+      resolution: 0.05  # 每个网格边长，米；0.05代表5cm
+      robot_radius: 0.2  # 圆形机器人外廓半径，米；外接件更宽时必须实测调整
+      plugins:  # 依次叠加的地图层：静态、实时障碍物、膨胀
+      - static_layer  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+      - obstacle_layer  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+      - inflation_layer  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+      inflation_layer:  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+        plugin: nav2_costmap_2d::InflationLayer  # 插件实现的类名；必须与Humble已安装版本匹配
+        cost_scaling_factor: 3.0  # 膨胀代价随距离衰减速度；越大衰减越快
+        inflation_radius: 0.5  # 障碍物周边代价扩展距离，米；不是机器人半径
+      static_layer:  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+        plugin: nav2_costmap_2d::StaticLayer  # 插件实现的类名；必须与Humble已安装版本匹配
+        map_subscribe_transient_local: true  # 接收启动前已发布的最近地图
+        map_topic: /map  # 静态地图话题
+      always_send_full_costmap: true  # 发布完整代价地图而非仅发布更新片段
+      footprint_padding: 0.02  # 在机器人真实外廓外再扩展的距离，米
+      transform_tolerance: 0.5  # 容许坐标变换的时间裕量，秒；不能代替时钟同步
+      obstacle_layer:  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+        plugin: nav2_costmap_2d::ObstacleLayer  # 插件实现的类名；必须与Humble已安装版本匹配
+        enabled: true  # 是否启用此功能
+        observation_sources: scan  # 本层使用的传感器名称
+        scan:  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+          topic: /scan  # 传感器订阅话题；这里绝对路径/scan避免命名空间错位
+          data_type: LaserScan  # 输入数据类型；LaserScan是二维激光扫描
+          marking: true  # 用有效测距结果将障碍物写入代价地图
+          clearing: true  # 沿激光射线清除已消失障碍物，避免拖影
+          inf_is_valid: true  # 把正无穷测距作为无障碍射线使用，帮助清除
+          obstacle_min_range: 0.2  # 写入障碍物的最近距离，米
+          obstacle_max_range: 5.0  # 写入障碍物的最远距离，米
+          raytrace_min_range: 0.2  # 射线清除的最近距离，米
+          raytrace_max_range: 6.0  # 射线清除的最远距离，米
+          max_obstacle_height: 2.0  # 可接受的最高障碍物高度，米；二维雷达仍只看扫描平面
+          observation_persistence: 0.0  # 额外保留传感器观测的时长，秒；0不额外缓存
+global_costmap:  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+  global_costmap:  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+    ros__parameters:  # ROS 2要求的参数容器，缩进表示属于上一级节点
+      update_frequency: 2.0  # 代价地图每秒更新次数，Hz
+      publish_frequency: 1.0  # 代价地图每秒发布次数，Hz
+      global_frame: map  # 本模块工作的参考坐标系；map用于全局，odom用于局部
+      robot_base_frame: base_link  # 机器人底盘参考坐标系
+      use_sim_time: false  # false使用真实系统时钟；真实机器人不使用仿真/clock
+      robot_radius: 0.2  # 圆形机器人外廓半径，米；外接件更宽时必须实测调整
+      resolution: 0.05  # 每个网格边长，米；0.05代表5cm
+      track_unknown_space: true  # 区分地图未知区域，配合规划器禁止穿越未知区域
+      plugins:  # 依次叠加的地图层：静态、实时障碍物、膨胀
+      - static_layer  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+      - obstacle_layer  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+      - inflation_layer  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+      obstacle_layer:  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+        plugin: nav2_costmap_2d::ObstacleLayer  # 插件实现的类名；必须与Humble已安装版本匹配
+        enabled: true  # 是否启用此功能
+        observation_sources: scan  # 本层使用的传感器名称
+        scan:  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+          topic: /scan  # 传感器订阅话题；这里绝对路径/scan避免命名空间错位
+          data_type: LaserScan  # 输入数据类型；LaserScan是二维激光扫描
+          marking: true  # 用有效测距结果将障碍物写入代价地图
+          clearing: true  # 沿激光射线清除已消失障碍物，避免拖影
+          inf_is_valid: true  # 把正无穷测距作为无障碍射线使用，帮助清除
+          obstacle_min_range: 0.2  # 写入障碍物的最近距离，米
+          obstacle_max_range: 5.0  # 写入障碍物的最远距离，米
+          raytrace_min_range: 0.2  # 射线清除的最近距离，米
+          raytrace_max_range: 6.0  # 射线清除的最远距离，米
+          max_obstacle_height: 2.0  # 可接受的最高障碍物高度，米；二维雷达仍只看扫描平面
+          observation_persistence: 0.0  # 额外保留传感器观测的时长，秒；0不额外缓存
+      static_layer:  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+        plugin: nav2_costmap_2d::StaticLayer  # 插件实现的类名；必须与Humble已安装版本匹配
+        map_subscribe_transient_local: true  # 接收启动前已发布的最近地图
+        map_topic: /map  # 静态地图话题
+      inflation_layer:  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+        plugin: nav2_costmap_2d::InflationLayer  # 插件实现的类名；必须与Humble已安装版本匹配
+        cost_scaling_factor: 3.0  # 膨胀代价随距离衰减速度；越大衰减越快
+        inflation_radius: 0.5  # 障碍物周边代价扩展距离，米；不是机器人半径
+      always_send_full_costmap: true  # 发布完整代价地图而非仅发布更新片段
+      footprint_padding: 0.02  # 在机器人真实外廓外再扩展的距离，米
+      transform_tolerance: 0.5  # 容许坐标变换的时间裕量，秒；不能代替时钟同步
+planner_server:  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+  ros__parameters:  # ROS 2要求的参数容器，缩进表示属于上一级节点
+    expected_planner_frequency: 20.0  # 期望规划频率，用于耗时诊断，不直接决定行为树重规划周期
+    use_sim_time: false  # false使用真实系统时钟；真实机器人不使用仿真/clock
+    planner_plugins:  # 全局规划器实例列表
+    - GridBased  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+    GridBased:  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+      plugin: nav2_navfn_planner/NavfnPlanner  # 插件实现的类名；必须与Humble已安装版本匹配
+      tolerance: 0.2  # 规划终点容许偏离目标的距离，米
+      use_astar: false  # false用Dijkstra搜索；true用A*搜索
+      allow_unknown: false  # false禁止路径穿过地图未知区域
+smoother_server:  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+  ros__parameters:  # ROS 2要求的参数容器，缩进表示属于上一级节点
+    use_sim_time: false  # false使用真实系统时钟；真实机器人不使用仿真/clock
+    smoother_plugins:  # 对规划出的路径进行平滑的插件列表
+    - simple_smoother  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+    simple_smoother:  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+      plugin: nav2_smoother::SimpleSmoother  # 插件实现的类名；必须与Humble已安装版本匹配
+      tolerance: 1.0e-10  # 平滑迭代收敛阈值
+      max_its: 1000  # 路径平滑最多迭代次数
+      do_refinement: true  # 是否进一步细化平滑路径
+behavior_server:  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+  ros__parameters:  # ROS 2要求的参数容器，缩进表示属于上一级节点
+    costmap_topic: local_costmap/costmap_raw  # 恢复行为检查碰撞使用的代价地图
+    footprint_topic: local_costmap/published_footprint  # 恢复行为使用的机器人外廓话题
+    cycle_frequency: 10.0  # 恢复行为执行频率，Hz
+    behavior_plugins:  # 故障恢复或辅助运动的插件列表
+    - spin  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+    - backup  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+    - drive_on_heading  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+    - assisted_teleop  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+    - wait  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+    spin:  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+      plugin: nav2_behaviors/Spin  # 插件实现的类名；必须与Humble已安装版本匹配
+    backup:  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+      plugin: nav2_behaviors/BackUp  # 插件实现的类名；必须与Humble已安装版本匹配
+    drive_on_heading:  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+      plugin: nav2_behaviors/DriveOnHeading  # 插件实现的类名；必须与Humble已安装版本匹配
+    wait:  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+      plugin: nav2_behaviors/Wait  # 插件实现的类名；必须与Humble已安装版本匹配
+    assisted_teleop:  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+      plugin: nav2_behaviors/AssistedTeleop  # 插件实现的类名；必须与Humble已安装版本匹配
+    global_frame: odom  # 本模块工作的参考坐标系；map用于全局，odom用于局部
+    robot_base_frame: base_link  # 机器人底盘参考坐标系
+    transform_tolerance: 0.5  # 容许坐标变换的时间裕量，秒；不能代替时钟同步
+    use_sim_time: false  # false使用真实系统时钟；真实机器人不使用仿真/clock
+    simulate_ahead_time: 2.0  # 恢复动作向前预测的时间，秒
+    max_rotational_vel: 0.5  # 恢复动作最高转速，rad/s
+    min_rotational_vel: 0.15  # 恢复动作最低转速，rad/s
+    rotational_acc_lim: 0.8  # 恢复动作角加速度，rad/s²
+robot_state_publisher:  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+  ros__parameters:  # ROS 2要求的参数容器，缩进表示属于上一级节点
+    use_sim_time: false  # false使用真实系统时钟；真实机器人不使用仿真/clock
+waypoint_follower:  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+  ros__parameters:  # ROS 2要求的参数容器，缩进表示属于上一级节点
+    use_sim_time: false  # false使用真实系统时钟；真实机器人不使用仿真/clock
+    loop_rate: 20  # Nav2内置waypoint_follower检查动作的频率；本项目另有自写巡逻节点
+    stop_on_failure: false  # Nav2内置路点跟随器失败时是否停止
+    waypoint_task_executor_plugin: wait_at_waypoint  # Nav2内置路点到达后执行的任务插件
+    wait_at_waypoint:  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+      plugin: nav2_waypoint_follower::WaitAtWaypoint  # 插件实现的类名；必须与Humble已安装版本匹配
+      enabled: true  # 是否启用此功能
+      waypoint_pause_duration: 200  # Nav2内置路点等待时长，毫秒
+velocity_smoother:  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+  ros__parameters:  # ROS 2要求的参数容器，缩进表示属于上一级节点
+    use_sim_time: false  # false使用真实系统时钟；真实机器人不使用仿真/clock
+    smoothing_frequency: 20.0  # 速度平滑器输出频率，Hz
+    scale_velocities: false  # 限加速度时是否按比例缩放所有速度分量
+    feedback: OPEN_LOOP  # OPEN_LOOP按上次指令估算速度，不要求里程计可靠QoS订阅
+    max_velocity:  # [x,y,转动]三方向速度上限，m/s及rad/s
+    - 0.15  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+    - 0.0  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+    - 0.5  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+    min_velocity:  # [x,y,转动]三方向速度下限，负x允许恢复时缓慢倒车
+    - -0.1  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+    - 0.0  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+    - -0.5  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+    max_accel:  # 三方向加速度上限
+    - 0.3  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+    - 0.0  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+    - 0.8  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+    max_decel:  # 三方向减速度下限，负数
+    - -0.4  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+    - 0.0  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+    - -0.8  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+    odom_topic: odom  # 轮式里程计话题
+    odom_duration: 0.1  # 用于速度估计的里程计时间窗，秒
+    deadband_velocity:  # 小于这些速度的输出归零
+    - 0.0  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+    - 0.0  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+    - 0.0  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+    velocity_timeout: 0.5  # 这么久无新速度指令，平滑器输出零速度

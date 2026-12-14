@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -eo pipefail
+cd -- "$(dirname -- "$(realpath "$0")")"
+if [[ -f site.env ]]; then source ./site.env; fi
+export TB4_HOST="${TB4_HOST:-ubuntu@tb4.local}"
+p=experiments/tb4_lab_patrol
+cmd=${1:-help}
+if (($#)); then shift; fi
+case "$cmd" in
+  check)
+    while IFS= read -r -d "" f; do bash -n "$f"; done < <(find scripts experiments robot -name "*.sh" -print0)
+    bash -n tb4
+    sha256sum -c config/models.sha256
+    exec python3 -B scripts/check.py "$@" ;;
+  gui)
+    task=${1:-${TB4_TASK:-}}
+    if [[ -n "$task" ]]; then exec python3 -B "$p/map_editor.py" --task "$task"; fi
+    exec python3 -B "$p/map_editor.py" ;;
+  map) if [[ ${1:-} == save && ${2:-} ]]; then set -- save "$(realpath -m "$2")"; fi; exec bash "$p/mapping.sh" "$@" ;;
+  probe) exec ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$TB4_HOST" 'source /etc/turtlebot4/setup.bash && cd ~/tb4_lab_patrol && python3 -B probe_robot.py --lidar-tf-only' ;;
+  run) [[ $# == 1 ]] || { echo '需指定实际任务 YAML'; exit 2; }
+       exec python3 -B "$p/execute_task.py" "$1" ;;
+  vlm) exec python3 -B experiments/tb4_local_vlm/vision_window.py --camera "$@" ;;
+  *) echo 'tb4 check [任务.yaml] | gui [任务.yaml] | map start|save | probe | run 任务.yaml | vlm' ;;
+esac

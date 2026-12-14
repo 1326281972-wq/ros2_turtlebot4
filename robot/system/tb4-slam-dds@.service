@@ -1,0 +1,15 @@
+[Unit]
+Description=TB4 SLAM isolated DDS adapter (%i)
+After=network-online.target turtlebot4.service
+[Service]
+Type=simple
+User=ubuntu
+Environment=RUST_LOG=warn
+Environment=ROS_DISTRO=humble
+Environment=ROS_DOMAIN_ID=0
+Environment=RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+ExecStart=/home/ubuntu/tb4_slam/dds-adapters/start.sh %i
+Restart=on-failure
+RestartSec=3
+[Install]
+WantedBy=multi-user.target

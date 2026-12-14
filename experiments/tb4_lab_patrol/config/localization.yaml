@@ -1,0 +1,52 @@
+# AMCL 仅定位，不修改已保存的地图；初始位置用 RViz 2D Pose Estimate 设置。
+amcl:  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+  ros__parameters:  # ROS 2要求的参数容器，缩进表示属于上一级节点
+    use_sim_time: false  # false使用真实系统时钟；真实机器人不使用仿真/clock
+    alpha1: 0.2  # 里程计转动造成的转动噪声系数
+    alpha2: 0.2  # 平移造成的转动噪声系数
+    alpha3: 0.2  # 平移造成的平移噪声系数
+    alpha4: 0.2  # 转动造成的平移噪声系数
+    alpha5: 0.2  # 全向模型侧向噪声系数；差速模型通常不使用
+    base_frame_id: base_link  # AMCL底盘坐标系
+    beam_skip_distance: 0.5  # 跳过与地图不一致激光束时的距离阈值，米
+    beam_skip_error_threshold: 0.9  # 超过此比例不一致时停止跳束以避免误判
+    beam_skip_threshold: 0.3  # 激光束不一致粒子比例阈值
+    do_beamskip: false  # 是否启用跳束；当前关闭
+    global_frame_id: map  # AMCL使用的固定地图坐标系
+    lambda_short: 0.1  # 短测距分布参数；用于相应激光模型
+    laser_likelihood_max_dist: 2.0  # 似然场距障碍物的最大查询距离，米
+    laser_max_range: 12.0  # AMCL接受的最大激光测距，米
+    laser_min_range: 0.2  # AMCL接受的最小激光测距，米
+    laser_model_type: likelihood_field  # likelihood_field按激光端点到地图墙体的距离评分
+    max_beams: 60  # 每帧抽样用于定位的激光束数量
+    max_particles: 2000  # 粒子数上限
+    min_particles: 500  # 粒子数下限
+    odom_frame_id: odom  # AMCL使用的轮式里程计坐标系
+    pf_err: 0.05  # 自适应粒子采样允许误差参数
+    pf_z: 0.99  # 粒子自适应采样置信参数
+    recovery_alpha_fast: 0.0  # 快速恢复滤波系数；0禁用此随机恢复调整
+    recovery_alpha_slow: 0.0  # 慢速恢复滤波系数；0禁用此随机恢复调整
+    resample_interval: 1  # 每多少次滤波更新重采样一次
+    robot_model_type: nav2_amcl::DifferentialMotionModel  # 差速底盘运动模型插件
+    save_pose_rate: 0.5  # 保存最近位姿参数的频率，Hz
+    sigma_hit: 0.2  # 激光命中误差的标准差，米
+    tf_broadcast: true  # 由AMCL发布map到odom坐标变换
+    transform_tolerance: 0.5  # 容许坐标变换的时间裕量，秒；不能代替时钟同步
+    update_min_a: 0.1  # 累计转动这么多弧度后执行一次定位更新
+    update_min_d: 0.1  # 累计移动这么多米后执行一次定位更新
+    z_hit: 0.5  # 准确命中分布权重
+    z_max: 0.05  # 最大测距分布权重
+    z_rand: 0.5  # 随机测距分布权重
+    z_short: 0.05  # 短测距分布权重
+    scan_topic: /scan  # AMCL激光输入话题
+map_server:  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+  ros__parameters:  # ROS 2要求的参数容器，缩进表示属于上一级节点
+    use_sim_time: false  # false使用真实系统时钟；真实机器人不使用仿真/clock
+    yaml_filename: ''  # 由启动命令的map参数覆盖地图YAML路径
+map_saver:  # 该节点、插件或传感器的参数分组；下方缩进项属于此组
+  ros__parameters:  # ROS 2要求的参数容器，缩进表示属于上一级节点
+    use_sim_time: false  # false使用真实系统时钟；真实机器人不使用仿真/clock
+    save_map_timeout: 5.0  # 保存地图等待时间，秒
+    free_thresh_default: 0.25  # 概率低于此阈值保存为空闲
+    occupied_thresh_default: 0.65  # 概率高于此阈值保存为占用
+    map_subscribe_transient_local: true  # 接收启动前已发布的最近地图

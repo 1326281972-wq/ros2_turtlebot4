@@ -9,7 +9,6 @@ __pycache__/
 **/logs/
 **/tasks/
 **/*.lock
-*.gguf
 **/runtime/
 *.bag
 *.db3

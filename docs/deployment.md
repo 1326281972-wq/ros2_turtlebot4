@@ -8,7 +8,6 @@
 - 上位机先确认 SSH 主机指纹与密钥登录。机载执行器需要现有的 sudo 非交互权限以创建任务服务、暂停与恢复共驻服务和处理雷达重连。安装脚本不会更改权限策略。
 - 按设备配置核对 robot/system/oakd_pro.yaml 的模型路径。综合版使用 /home/ubuntu/tb4_lab_patrol/config/mobilenet.json，其他账号需调整。确认 depthai_examples 中有对应 blob。启动脚本不会覆盖 /opt/ros 或 /etc 下的文件。
 - ROS_DOMAIN_ID 默认 0。network/cyclonedds/cyclonedds-tb4.xml 和 robot/dds-adapters/tail.xml 中的 192.0.2.10、192.0.2.20 为示例地址，分别替换为桌面和机器人地址，并检查网卡名。env.sh 优先读取 private/cyclonedds-tb4.xml。机载 DDS 配置依赖 usb0 和本地回环。网关模板依赖 topic_tools 和外部 zenoh-bridge-ros2dds。按现场架构选用，避免重复发布速度。
-- 可选 VLM 的 camera_stream.py 和 start_camera.sh 对应机载 ~/tb4_vlm_camera，RGB 探测使用 ~/tb4_delivery_vision。桌面 models/ 和 runtime/ 放在 experiments/tb4_local_vlm/。具体版本见该目录 README。
 
 ## 参数位置
 

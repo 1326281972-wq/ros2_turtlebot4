@@ -35,7 +35,6 @@ sudo apt install python3-yaml python3-numpy python3-opencv python3-pyqt5 openssh
 | `./tb4 map start` | 独立启动 SLAM，建议日常使用窗口管理建图 |
 | `./tb4 map save /绝对路径/地图名` | 另一个终端保存 YAML 和 PGM |
 | `./tb4 run private/tasks/active.yaml` | **真机运动**，上传任务并启动机载服务 |
-| `./tb4 vlm` | 可选的桌面 Qwen3-VL 单帧识别，需要额外模型和运行时 |
 
 ## 系统组成
 
@@ -58,7 +57,6 @@ flowchart LR
 | [tb4_slam](experiments/tb4_slam/) 和 [tb4_nav2_lab](experiments/tb4_nav2_lab/) | 建图参数、ROS 环境、RViz 和早期导航实验 |
 | [robot](robot/) 和 [network](network/) | OAK-D、雷达、DDS、网关、服务模板和缓冲区参数 |
 | [tb4_delivery_vision](experiments/tb4_delivery_vision/) | 独立 YOLOX-Nano 配送物品识别实验 |
-| [tb4_local_vlm](experiments/tb4_local_vlm/) | 独立桌面视觉语言模型、相机桥接和模型来源 |
 | [src](src/) 和 [原工作空间说明](docs/ros2-workspace.md) | 原有 ROS 2 节点、学习记录和安全停车实验 |
 
 **人员感知**　OAK-D VPU 运行 MobileNet-SSD，树莓派结合对齐深度估算车头净距。检测到人、位于前向通道且净距不超过 0.20 m 时触发人员停车。其后须持续收到有效且无人画面 2 秒才允许恢复。激光、底盘危险事件和数据超时独立生效。20 cm 是算法触发阈值，实际停车距离会受速度和延迟影响。
@@ -67,4 +65,4 @@ flowchart LR
 
 ## 数据和依赖
 
-公开分支不含现场地图、任务、内网地址、密钥、运行日志或巡检照片。现场副本的 private/、site.env 受 Git 忽略规则保护，备份时需单独保留。可选 Qwen 权重和 x86-64 运行时留在桌面，文件摘要见 [optional-vlm.sha256](config/optional-vlm.sha256)。机载识别使用 depthai_examples 提供的网络。CPU 模型及 YOLOX 实验的许可文件随各自目录保留。参见[参数表和运行维护](docs/deployment.md)。
+公开分支不含现场地图、任务、内网地址、密钥、运行日志或巡检照片。现场副本的 private/、site.env 受 Git 忽略规则保护，备份时需单独保留。机载识别使用 depthai_examples 提供的网络。CPU 模型及 YOLOX 实验的许可文件随各自目录保留。参见[参数表和运行维护](docs/deployment.md)。

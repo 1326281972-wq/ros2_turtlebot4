@@ -20,6 +20,5 @@ case "$cmd" in
   probe) exec ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$TB4_HOST" 'source /etc/turtlebot4/setup.bash && cd ~/tb4_lab_patrol && python3 -B probe_robot.py --lidar-tf-only' ;;
   run) [[ $# == 1 ]] || { echo '需指定实际任务 YAML'; exit 2; }
        exec python3 -B "$p/execute_task.py" "$1" ;;
-  vlm) exec python3 -B experiments/tb4_local_vlm/vision_window.py --camera "$@" ;;
-  *) echo 'tb4 check [任务.yaml] | gui [任务.yaml] | map start|save | probe | run 任务.yaml | vlm' ;;
+  *) echo 'tb4 check [任务.yaml] | gui [任务.yaml] | map start|save | probe | run 任务.yaml' ;;
 esac

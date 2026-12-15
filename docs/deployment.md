@@ -20,6 +20,7 @@
 | config/nav2.yaml、patrol_nav.xml | 控制频率 10 Hz，前进上限 0.15 m/s，规划和恢复行为 |
 | config/collision.yaml、velocity_gate.py | 底盘坐标系前 0.53 m、后 0.33 m、左右 0.28 m 保护区，雷达和里程计超时 0.65 s |
 | person_detector.py、config/mobilenet.json | person_stop_metres 0.20，camera_to_front_metres 0.26，前向通道半宽 0.22 m，网络置信度 0.4 |
+| door_infer.py、door_fusion.py | [OAK-D 门识别](../experiments/tb4_lab_patrol/D435I.md) 与深度复核。现场权重需单独准备 |
 | door_geometry.py、patrol_engine.py | 门线投影、深度覆盖、帧一致性与备用观察位 |
 | robot_patrol.py | 自检、导航等待、相机恢复和现场检查 |
 | run_robot.sh | 独占锁、相机后端、雷达恢复、共驻服务清理 |

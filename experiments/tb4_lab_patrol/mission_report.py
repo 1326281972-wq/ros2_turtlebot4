@@ -49,6 +49,8 @@ class Report:
         for door in ("D1", "D2"):
             outcome = summary["doors"].get(door, {})
             state = STATES.get(outcome.get("state"), "未检查")
+            if outcome.get("method"):
+                state += f"  [{outcome['method']}]"
             lines.append(f"{door}  {state}  {outcome.get('evidence_file', '')}".rstrip())
         reason = summary.get("reason")
         if reason:

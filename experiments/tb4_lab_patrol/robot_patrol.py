@@ -30,6 +30,7 @@ from std_srvs.srv import Empty, Trigger
 from tf2_ros import Buffer, TransformException, TransformListener
 from visualization_msgs.msg import Marker, MarkerArray
 
+from door_fusion import MODELS, classify, projection
 from door_geometry import DoorResult, inspect, transform_points
 from mission_report import Report, STATES
 from patrol_config import Mission
@@ -325,7 +326,7 @@ class Robot(Node):
     def inspect_sample(self, sample, door):
         rgb, depth, info = sample
         if depth.encoding not in {"16UC1", "32FC1", "mono16"}:
-            return DoorResult("unknown", "OAK-D 深度编码不支持"), None
+            return DoorResult("unknown", "OAK-D 深度编码不支持"), None, None
         transform = self.buffer.lookup_transform(depth.header.frame_id, "map", Time.from_msg(depth.header.stamp))
         (ax, ay), (bx, by) = door.jambs
         # Inset the labelled jambs to keep the frame and adjacent wall out of the test.
@@ -340,22 +341,69 @@ class Robot(Node):
         fx, fy, cx, cy = info.p[0], info.p[5], info.p[2], info.p[6]
         if not fx or not fy:
             fx, fy, cx, cy = info.k[0], info.k[4], info.k[2], info.k[5]
-        return inspect(depth_m, (fx, fy, cx, cy), optical), self.bridge.imgmsg_to_cv2(rgb, "bgr8")
+        intrinsics = (fx, fy, cx, cy)
+        target = projection(optical, intrinsics, (depth.width, depth.height), (rgb.width, rgb.height))
+        return inspect(depth_m, intrinsics, optical), self.bridge.imgmsg_to_cv2(rgb, "bgr8"), target
+
+    def wide_frames(self, door):
+        """Subscribe only when stopped. Pair delayed full-width RGB with buffered depth."""
+        frames = []
+        images = deque(maxlen=2)
+        started = self.get_clock().now().nanoseconds / 1e9
+        sub = self.create_subscription(Image, "/oakd/rgb/image_raw", images.append, qos_profile_sensor_data)
+        try:
+            deadline = time.monotonic() + 4.5
+            last = started
+            while time.monotonic() < deadline and len(frames) < 3:
+                self.spin(0.05)
+                odom = self.value("odom", 0.5)
+                if (self.current_health() != "clear" or odom is None
+                        or abs(odom.twist.twist.linear.x) > 0.025 or abs(odom.twist.twist.angular.z) > 0.05):
+                    return None
+                info = self.value("info", 3.0)
+                if not images or not self.depth_frames or info is None:
+                    continue
+                rgb = images.pop()
+                stamp = stamp_seconds(rgb.header.stamp)
+                if stamp-last < 0.17 or not fresh_source(self, rgb.header.stamp):
+                    continue
+                ts, depth, _ = min(self.depth_frames, key=lambda row: abs(stamp-row[0]))
+                if (ts < started or abs(stamp-ts) > 0.17 or not fresh_source(self, depth.header.stamp)
+                        or not rgb.header.frame_id or rgb.header.frame_id != depth.header.frame_id
+                        or info.header.frame_id != depth.header.frame_id
+                        or (info.width, info.height) != (depth.width, depth.height)
+                        or abs(rgb.width/rgb.height-depth.width/depth.height) > 0.05):
+                    continue
+                try:
+                    _, image, target = self.inspect_sample((rgb, depth, info), door)
+                except (TransformException, CvBridgeError, ValueError, cv2.error):
+                    continue
+                if image is not None and target:
+                    frames.append((image, target))
+                    last = stamp
+            return frames
+        finally:
+            self.destroy_subscription(sub)
 
     def observe(self, door, waypoint):
         self.set_armed(False)
         deadline = time.monotonic() + 10
+        frames = deque(maxlen=3)
         previous, count, stamp = "unknown", 0, None
         outcome, evidence, metadata = DoorResult("unknown", "未收到有效且同步的 RGB-D 观察帧"), None, None
         while time.monotonic() < deadline:
             self.spin()
             odom = self.value("odom", 0.5)
             if odom is None or abs(odom.twist.twist.linear.x) > 0.025 or abs(odom.twist.twist.angular.z) > 0.05:
+                frames.clear()
+                previous, count = "unknown", 0
                 continue
             if self.current_health() in {"person", "confirming_clear"}:
                 self.wait_clear(waypoint, self.current_health())
                 deadline = time.monotonic() + 10
                 previous, count = "unknown", 0
+                frames.clear()
+                continue
             sample = self.sample()
             if sample is None or self.current_health() != "clear":
                 continue
@@ -364,13 +412,19 @@ class Robot(Node):
                 continue
             if stamp is not None and image_stamp - stamp > 0.85:
                 previous, count = "unknown", 0
+                frames.clear()
             stamp = image_stamp
             try:
-                outcome, evidence = self.inspect_sample(sample, door)
+                outcome, evidence, target = self.inspect_sample(sample, door)
+                if evidence is None:
+                    frames.clear()
+                else:
+                    frames.append((evidence.copy(), target))
                 metadata = sample
             except (TransformException, CvBridgeError, ValueError, cv2.error) as error:
                 outcome = DoorResult("unknown", str(error))
                 evidence, metadata = None, None
+                frames.clear()
             count = count + 1 if outcome.state == previous and outcome.state != "unknown" else int(outcome.state != "unknown")
             previous = outcome.state
             if count >= 4:
@@ -378,15 +432,34 @@ class Robot(Node):
 
         state = outcome.state if count >= 4 else "unknown"
         detail = outcome.detail if count >= 4 or outcome.state == "unknown" else "连续帧结果未达到确认条件"
-        result = dict(state=state, detail=detail, waypoint=waypoint, depth_valid=round(outcome.valid, 3),
+        if (self.current_health() != "clear" or metadata is None or
+                not fresh_source(self, metadata[0].header.stamp)):
+            frames.clear()
+            state, detail = "unknown", "缺少新鲜且稳定的观察画面"
+        source = "preview"
+        if frames and (MODELS/"head.json").is_file():
+            wide = self.wide_frames(door)
+            if wide is None:
+                frames.clear()
+                state, detail = "unknown", "宽幅采集期间底盘或传感器状态变化"
+            elif len(wide) >= 2:
+                frames, source = wide, "wide"
+                evidence = frames[-1][0]
+        state, detail, fusion = classify(self, frames, state, detail)
+        fusion["rgb_source"] = source
+        result = dict(**fusion, state=state, detail=detail, waypoint=waypoint, depth_valid=round(outcome.valid, 3),
                       near=round(outcome.near, 3), far=round(outcome.far, 3))
         if evidence is not None and metadata is not None:
             rgb, depth, _ = metadata
             image = evidence.copy()
-            if outcome.corners and rgb.header.frame_id == depth.header.frame_id and abs(rgb.width / rgb.height - depth.width / depth.height) < 0.05:
+            if source == "preview" and outcome.corners and rgb.header.frame_id == depth.header.frame_id and abs(rgb.width / rgb.height - depth.width / depth.height) < 0.05:
                 scale = np.array([rgb.width / depth.width, rgb.height / depth.height])
                 outline = (np.array(outcome.corners) * scale).round().astype(np.int32)
                 cv2.polylines(image, [outline], True, (50, 220, 120), 2)
+            votes = fusion.get("rgb_votes", [])
+            if votes and votes[-1]["matched"]:
+                x,y,r,b = votes[-1]["box"]
+                cv2.rectangle(image, (x,y), (r,b), (0,170,255), 2)
             cv2.putText(image, f"{door.name} {state.upper()}", (14, 28), cv2.FONT_HERSHEY_SIMPLEX,
                         0.7, (50, 240, 120), 2, cv2.LINE_AA)
             path = self.report.directory / f"{door.name}-{len(self.report.events):04d}.jpg"

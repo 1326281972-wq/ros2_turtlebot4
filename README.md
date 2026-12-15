@@ -9,7 +9,7 @@
 在 Ubuntu 桌面安装基本依赖。以下检查不启动 ROS 节点，不控制机器人。
 
 ```bash
-git clone --branch feature/tb4-integrated https://github.com/1326281972-wq/ros2_turtlebot4.git
+git clone https://github.com/1326281972-wq/ros2_turtlebot4.git
 cd ros2_turtlebot4
 sudo apt install python3-yaml python3-numpy python3-opencv python3-pyqt5 openssh-client
 ./tb4 check
@@ -47,7 +47,7 @@ flowchart LR
   F[OAK-D 人员检测和深度] --> E
   G[激光雷达和里程计] --> E
   E --> H[Create 3 底盘]
-  C --> I[门线投影和深度分析]
+  C --> I[门线投影、RGB 分类与深度融合]
   I --> J[报告和证据图]
 ```
 
@@ -61,7 +61,7 @@ flowchart LR
 
 **人员感知**　OAK-D VPU 运行 MobileNet-SSD，树莓派结合对齐深度估算车头净距。检测到人、位于前向通道且净距不超过 0.20 m 时触发人员停车。其后须持续收到有效且无人画面 2 秒才允许恢复。激光、底盘危险事件和数据超时独立生效。20 cm 是算法触发阈值，实际停车距离会受速度和延迟影响。
 
-**门状态**　以标定门线和机器人位姿为基准，投影到 RGB-D 画面，按门板深度覆盖、门后回波和连续帧一致性区分打开、关闭、半开和无法确认。主流程不需要云 API、JEV 或 YOLOv8 权重。
+**门状态**　[本地门识别](experiments/tb4_lab_patrol/D435I.md) 使用 D435i_Vision 的 YOLO11n 和 DINOv3 分类器，结合 OAK-D 同步宽幅 RGB、标定门线和深度，冲突时返回无法确认。模型保留在现场部署，缺少模型时仍可使用原深度路径。
 
 ## 数据和依赖
 

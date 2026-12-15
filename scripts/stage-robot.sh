@@ -6,6 +6,6 @@ dest=${1:-"$HOME/tb4_lab_patrol"}
 ./tb4 check
 mkdir -- "$dest"
 p=experiments/tb4_lab_patrol
-cp -a "$p"/{config,models,patrol_nav.xml,run_robot.sh,door_geometry.py,mission_report.py,navigation.launch.py,patrol_config.py,patrol_engine.py,person_detector.py,probe_robot.py,robot_patrol.py,velocity_gate.py} "$dest/"
+cp -a "$p"/{config,models,patrol_nav.xml,run_robot.sh,door_geometry.py,door_fusion.py,door_infer.py,mission_report.py,navigation.launch.py,patrol_config.py,patrol_engine.py,person_detector.py,probe_robot.py,robot_patrol.py,velocity_gate.py} "$dest/"
 mkdir -p "$dest"/{tasks,logs,reports}
 echo "已准备 $dest，未修改系统服务或启动运动。"
